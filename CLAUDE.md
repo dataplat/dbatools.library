@@ -2,7 +2,7 @@
 
 The .NET library that powers [dbatools](https://github.com/dataplat/dbatools), the community module for SQL Server professionals.
 
-**Tech Stack**: C# (.NET Framework 4.7.2 + .NET 10.0), PowerShell module loader, MSTest.
+**Tech Stack**: C# (.NET Framework 4.7.2 + .NET 8.0), PowerShell module loader, MSTest.
 
 ## CRITICAL LANGUAGE VERSION RULE
 
@@ -114,22 +114,23 @@ dbatools.library/
 
 ## Multi-Framework Targeting
 
-The library targets **both** `net472` (Windows PowerShell 5.1) and `net10.0` (PowerShell 7.6 LTS and later).
+The library targets **both** `net472` (Windows PowerShell 5.1) and `net8.0` (PowerShell 7+).
 
 - `net472` uses GAC reference for `System.Management.Automation` on Windows
 - `net472` uses `PowerShellStandard.Library` on non-Windows (CI)
-- `net10.0` uses `Microsoft.PowerShell.SDK 7.6.x`
-- Some packages are needed on `net472` only, because .NET 10 includes them (e.g., `System.Threading.Tasks.Dataflow`, `System.Text.Json`)
+- `net8.0` uses `Microsoft.PowerShell.SDK 7.4.x`
+- Some packages differ by framework (e.g., `System.Threading.Tasks.Dataflow` versions)
 
-## PowerShell Version Policy: Latest LTS
+## PowerShell Version Policy: LTS, With Breathing Room
 
-Stay on the latest PowerShell LTS release. Do not chase the newest version.
+Follow PowerShell LTS releases and give users time to upgrade. Do not chase the newest version.
 
-- Today that is PowerShell 7.6 LTS on .NET 10, which Microsoft supports until November 14, 2028. The core build targets `net10.0` with `Microsoft.PowerShell.SDK` 7.6.x. Never build for 7.5, 7.7 or any other non-LTS release.
-- PowerShell 7.4 and 7.5 left support on November 10, 2026. The last library version that runs on them is 2026.9.14, and `dbatools.library.psm1` says so when it is imported there.
-- Moving to the next LTS is a maintainer decision. Never do it as part of a routine dependency update. Check the end-of-support dates at https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle and tell the maintainer who loses support.
+- The core build targets `net8.0` with `Microsoft.PowerShell.SDK` 7.4.x, so it runs on PowerShell 7.4, 7.5 and 7.6 LTS. Never build for a non-LTS release.
+- This is a bridge. PowerShell 7.4, 7.5 and .NET 8 left support on November 10, 2026 and get no more security fixes. A later release will require PowerShell 7.6 LTS (`net10.0`, supported until November 14, 2028).
+- When that move happens is a maintainer decision, and it is announced first: dbatools accepts any newer library, so users on 7.4 and 7.5 get the new version with a routine update. Never do it as part of a dependency update.
+- Check the end-of-support dates at https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle before naming a baseline.
 - Keep `System.*` packages on an LTS .NET line (8.x or 10.x), not on 9.x or 11.x, unless a dependency forces it.
-- Before a release, import the package on 7.6.0, the newest 7.6 and Windows PowerShell 5.1.
+- Before a release, import the package on 7.4.0, the newest 7.6 and Windows PowerShell 5.1.
 
 ## Dependency Version Constraints
 
@@ -139,9 +140,9 @@ Stay on the latest PowerShell LTS release. Do not chase the newest version.
 |---------|---------|-----|
 | Microsoft.Data.SqlClient | 7.x | 7.0.5 is validated with the pinned SMO and DacFx packages; revalidate their loaders before upgrading |
 | Microsoft.SqlServer.SqlManagementObjects | 181.37.1 | 181.38.1 removes dependency discovery for SQL Server 2012 and earlier; dbatools supports SQL Server 2008 and newer |
-| System.Text.Json | 10.x | 10.0.16 is the security floor; net472 only, because .NET 10 includes it |
-| System.Security.Cryptography.Pkcs | 8.x on net472, 10.x on net10.0 | 8.0.2 and 10.0.16 are the floors; 10.x matches the copy PowerShell 7.6 loads |
-| Microsoft.PowerShell.SDK | 7.6.x | Latest LTS, see the version policy above; 7.7 is not LTS and needs net11.0 |
+| System.Text.Json | 10.x | 10.0.16 is the security floor; 11.x is newer than the copy PowerShell 7.4 to 7.6 loads |
+| System.Security.Cryptography.Pkcs | 8.x | 8.0.2 is the security floor; stay on the line that matches net8.0 |
+| Microsoft.PowerShell.SDK | 7.4.x | See the version policy above; 7.6 LTS needs a net10.0 target and drops PowerShell 7.4 and 7.5 |
 | MSTest.* | 3.x | 4.x drops `Assert.ThrowsException<T>()` on net472 |
 | Microsoft.NET.Test.Sdk | 17.x | 18.x aligns with the MSTest 4.x ecosystem |
 
@@ -175,7 +176,7 @@ When modifying CSV code, changes apply to both. The standalone package has its o
 - Test project references the main `dbatools.csproj`
 - Run with: `dotnet test project/dbatools.Tests/dbatools.Tests.csproj`
 - MSTest 3.11+ has a `MessageLevel` type that conflicts with `Dataplat.Dbatools.Message.MessageLevel` — use a using alias in affected test files
-- **Windows + net10.0 test failures**: Some tests fail under `net10.0` on Windows due to PowerShell SDK assembly conflicts in the test host. These are expected — only `net472` test results matter on Windows. CI runs the net10.0 tests on Linux where they pass cleanly.
+- **Windows + net8.0 test failures**: Some tests fail under `net8.0` on Windows due to PowerShell SDK assembly conflicts in the test host. These are expected — only `net472` test results matter on Windows. CI runs the net8.0 tests on Linux where they pass cleanly.
 
 ## Hooks (Enforced Automatically)
 

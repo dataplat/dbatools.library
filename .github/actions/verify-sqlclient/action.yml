@@ -29,9 +29,9 @@ runs:
 
         $location = $sqlClient.Location.Replace('/', '\')
         $expected = if ($IsWindows) {
-          "runtimes\win\lib\net9.0\Microsoft.Data.SqlClient.dll"
+          "runtimes\win\lib\net8.0\Microsoft.Data.SqlClient.dll"
         } else {
-          "runtimes\unix\lib\net9.0\Microsoft.Data.SqlClient.dll"
+          "runtimes\unix\lib\net8.0\Microsoft.Data.SqlClient.dll"
         }
 
         if ($location -notlike "*$expected") {
