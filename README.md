@@ -15,7 +15,7 @@ dbatools.library is a .NET library that provides the core functionality for the 
 - DacFx for database deployment operations
 - Extended Events (XEvent) processing capabilities
 - **High-performance CSV library** built for database workflows (also available as [standalone NuGet package](https://dataplat.dbatools.io/csv))
-- Multi-framework support (.NET Framework 4.7.2 and .NET 8.0)
+- Multi-framework support (.NET Framework 4.7.2 and .NET 10.0)
 
 This library enables dbatools to work seamlessly across Windows PowerShell 5.1 and PowerShell 7+ on Windows, macOS, and Linux.
 
@@ -218,7 +218,7 @@ The compiled assemblies will be output to `artifacts/lib/`.
 
 The library targets both:
 - **.NET Framework 4.7.2**: For Windows PowerShell 5.1 compatibility
-- **.NET 8.0**: For PowerShell 7+ cross-platform support
+- **.NET 10.0**: For PowerShell 7.6 LTS and later, cross-platform
 
 ### Project Structure
 

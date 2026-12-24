@@ -4,6 +4,11 @@ param(
     [switch]$AvoidConflicts
 )
 
+# The core assemblies target .NET 10, so older versions of PowerShell 7 cannot load them
+if ($PSVersionTable.PSEdition -eq "Core" -and [version]"$($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)" -lt [version]"7.6") {
+    throw "This version of dbatools.library requires PowerShell 7.6 LTS or later, or Windows PowerShell 5.1. This is PowerShell $($PSVersionTable.PSVersion). Upgrade PowerShell, or stay on dbatools.library 2026.9.14, the last version that supports PowerShell 7.4 and 7.5."
+}
+
 function Get-DbatoolsLibraryPath {
     [CmdletBinding()]
     param()
@@ -119,9 +124,9 @@ function Get-DbatoolsSqlClientPath {
     $libPath = [System.IO.Path]::Combine($LibraryRoot, "lib")
     if ($PSVersionTable.PSEdition -eq "Core") {
         if ($IsWindows) {
-            $runtimeSqlClient = [System.IO.Path]::Combine($libPath, "runtimes", "win", "lib", "net8.0", "Microsoft.Data.SqlClient.dll")
+            $runtimeSqlClient = [System.IO.Path]::Combine($libPath, "runtimes", "win", "lib", "net9.0", "Microsoft.Data.SqlClient.dll")
         } else {
-            $runtimeSqlClient = [System.IO.Path]::Combine($libPath, "runtimes", "unix", "lib", "net8.0", "Microsoft.Data.SqlClient.dll")
+            $runtimeSqlClient = [System.IO.Path]::Combine($libPath, "runtimes", "unix", "lib", "net9.0", "Microsoft.Data.SqlClient.dll")
         }
 
         if (Test-Path $runtimeSqlClient) {

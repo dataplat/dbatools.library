@@ -74,21 +74,21 @@ Copy-Item -Path "$tempDesktopPublish\*" -Destination (Join-Path $libPath "deskto
 # Verify and patch desktop publish output
 Write-Host "Verifying desktop publish..."
 
-# Publish .NET 8 (core) to temp directory first
-Write-Host "Publishing .NET 8 build..."
-dotnet publish dbatools/dbatools.csproj --configuration release --framework net8.0 --output $tempCorePublish --nologo --self-contained true | Out-String -OutVariable build
+# Publish .NET 10 (core) to temp directory first
+Write-Host "Publishing .NET 10 build..."
+dotnet publish dbatools/dbatools.csproj --configuration release --framework net10.0 --output $tempCorePublish --nologo --self-contained true | Out-String -OutVariable build
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "ERROR: dotnet publish (net8.0) failed with exit code $LASTEXITCODE" -ForegroundColor Red
+    Write-Host "ERROR: dotnet publish (net10.0) failed with exit code $LASTEXITCODE" -ForegroundColor Red
     exit $LASTEXITCODE
 }
 
 # Copy core publish output preserving structure
-Write-Host "Copying .NET 8 output with preserved structure..."
+Write-Host "Copying .NET 10 output with preserved structure..."
 $null = New-Item -ItemType Directory -Path (Join-Path $libPath "core/lib") -Force
 Copy-Item -Path "$tempCorePublish\*" -Destination (Join-Path $libPath "core/lib") -Recurse -Force
 
 # Verify and organize runtime dependencies
-Write-Host "Verifying .NET 8 runtime dependencies..."
+Write-Host "Verifying .NET 10 runtime dependencies..."
 $coreRuntimesPath = Join-Path $libPath "core\lib\runtimes"
 $desktopRuntimesPath = Join-Path $libPath "desktop\lib\runtimes"
 
@@ -154,7 +154,7 @@ $targetDesktop = (Join-Path $libPath "desktop/net472")
 if (Test-Path $targetDesktop) {
     Remove-Item -Path $targetDesktop -Recurse -ErrorAction SilentlyContinue
 }
-$targetCore = (Join-Path $libPath "core/net8.0")
+$targetCore = (Join-Path $libPath "core/net10.0")
 if (Test-Path $targetCore) {
     Remove-Item -Path $targetCore -Recurse -ErrorAction SilentlyContinue
 }
@@ -296,8 +296,8 @@ $validationErrors = @()
 # Check for critical runtime dependencies
 $criticalFiles = @(
     @{Path = "core\lib\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll"; Description = ".NET Core SNI DLL (Windows x64)"},
-    @{Path = "core\lib\runtimes\win\lib\net8.0\Microsoft.Data.SqlClient.dll"; Description = ".NET Core SqlClient (Windows runtime asset)"},
-    @{Path = "core\lib\runtimes\unix\lib\net8.0\Microsoft.Data.SqlClient.dll"; Description = ".NET Core SqlClient (Unix runtime asset)"},
+    @{Path = "core\lib\runtimes\win\lib\net9.0\Microsoft.Data.SqlClient.dll"; Description = ".NET Core SqlClient (Windows runtime asset)"},
+    @{Path = "core\lib\runtimes\unix\lib\net9.0\Microsoft.Data.SqlClient.dll"; Description = ".NET Core SqlClient (Unix runtime asset)"},
     @{Path = "core\lib\Microsoft.Data.SqlClient.dll"; Description = ".NET Core SqlClient"},
     @{Path = "desktop\lib\Microsoft.Data.SqlClient.dll"; Description = ".NET Framework SqlClient"},
     @{Path = "core\lib\dbatools.dll"; Description = ".NET Core dbatools assembly"},
@@ -315,7 +315,7 @@ foreach ($file in $criticalFiles) {
 }
 
 $coreSqlClientPath = Join-Path $libPath "core\lib\Microsoft.Data.SqlClient.dll"
-$coreUnixSqlClientPath = Join-Path $libPath "core\lib\runtimes\unix\lib\net8.0\Microsoft.Data.SqlClient.dll"
+$coreUnixSqlClientPath = Join-Path $libPath "core\lib\runtimes\unix\lib\net9.0\Microsoft.Data.SqlClient.dll"
 if ((Test-Path $coreSqlClientPath) -and (Test-Path $coreUnixSqlClientPath)) {
     $coreSqlClientHash = (Get-FileHash -Path $coreSqlClientPath -Algorithm SHA256).Hash
     $coreUnixSqlClientHash = (Get-FileHash -Path $coreUnixSqlClientPath -Algorithm SHA256).Hash

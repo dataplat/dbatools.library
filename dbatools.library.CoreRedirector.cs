@@ -95,6 +95,9 @@ public class CoreRedirector
         return IntPtr.Zero;
     }
 
+    // Packages without a net10.0 build, such as Microsoft.Data.SqlClient, ship their runtime assets under net9.0
+    private static readonly string[] _runtimeFrameworks = new string[] { "net10.0", "net9.0" };
+
     private static string[] GetManagedAssemblyPaths(string name)
     {
         string fileName = name + ".dll";
@@ -103,12 +106,18 @@ public class CoreRedirector
 
         if (!String.IsNullOrEmpty(_platformRid))
         {
-            paths.Add(Path.Combine(_libPath, "runtimes", _platformRid, "lib", "net8.0", fileName));
+            foreach (string framework in _runtimeFrameworks)
+            {
+                paths.Add(Path.Combine(_libPath, "runtimes", _platformRid, "lib", framework, fileName));
+            }
         }
 
         if (!String.IsNullOrEmpty(_architectureRid))
         {
-            paths.Add(Path.Combine(_libPath, "runtimes", _architectureRid, "lib", "net8.0", fileName));
+            foreach (string framework in _runtimeFrameworks)
+            {
+                paths.Add(Path.Combine(_libPath, "runtimes", _architectureRid, "lib", framework, fileName));
+            }
         }
 
         paths.Add(Path.Combine(_libPath, fileName));
