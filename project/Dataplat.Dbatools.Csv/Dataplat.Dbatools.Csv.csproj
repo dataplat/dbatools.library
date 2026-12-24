@@ -56,6 +56,6 @@
 
   <!-- SourceLink for debugging support -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.203" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" PrivateAssets="All" />
   </ItemGroup>
 </Project>

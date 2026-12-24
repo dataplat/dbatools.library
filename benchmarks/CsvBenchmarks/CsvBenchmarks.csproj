@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.5" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.5" />
     <!-- Competitor CSV libraries for benchmarking -->
     <PackageReference Include="Sep" Version="0.13.0" />
     <PackageReference Include="Sylvan.Data.Csv" Version="1.4.4" />

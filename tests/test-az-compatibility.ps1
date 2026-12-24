@@ -4,17 +4,17 @@
 param (
     [string]$ModulePath = (Join-Path $PSScriptRoot '..\artifacts\dbatools.library\dbatools.library.psd1'),
 
-    [string]$AzAccountsVersion = '5.5.1'
+    [string]$AzAccountsVersion = '5.5.5'
 )
 
 $ErrorActionPreference = 'Stop'
 
 $minimumVersions = [ordered]@{
-    'Azure.Core'               = [Version]'1.56.0'
+    'Azure.Core'               = [Version]'1.64.0'
     'Azure.Identity'           = [Version]'1.21.0'
-    'System.ClientModel'       = [Version]'1.12.0'
-    'Microsoft.Identity.Client' = [Version]'4.84.0'
-    'Microsoft.Identity.Client.Extensions.Msal' = [Version]'4.84.0'
+    'System.ClientModel'       = [Version]'1.16.0'
+    'Microsoft.Identity.Client' = [Version]'4.90.0'
+    'Microsoft.Identity.Client.Extensions.Msal' = [Version]'4.90.0'
 }
 
 function Get-ProductVersion {
