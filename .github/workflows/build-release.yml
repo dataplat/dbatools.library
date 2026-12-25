@@ -144,8 +144,26 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           docker network create localnet
-          docker run -p 1433:1433  --volume shared:/shared:z --name mssql1 --hostname mssql1 --network localnet -d dbatools/sqlinstance
-          docker run -p 14333:1433 --volume shared:/shared:z --name mssql2 --hostname mssql2 --network localnet -d dbatools/sqlinstance2
+          docker run -p 1433:1433  --volume shared:/shared:z --name mssql1 --hostname mssql1 --network localnet -e MSSQL_MEMORY_LIMIT_MB=1536 -d dbatools/sqlinstance
+          docker run -p 14333:1433 --volume shared:/shared:z --name mssql2 --hostname mssql2 --network localnet -e MSSQL_MEMORY_LIMIT_MB=1536 -d dbatools/sqlinstance2
+          # The Extended Events replay test in dbatools uses a third instance
+          docker run -p 14334:1433 --volume shared:/shared:z --name mssql3 --hostname mssql3 --network localnet -e MSSQL_MEMORY_LIMIT_MB=1024 -d dbatools/sqlinstance2
+
+      - name: Install sqlcmd (Linux only)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          # The runner image has no sqlcmd and the Extended Events replay test in dbatools runs it.
+          # Same version and checksum as integration-tests.yml in dbatools.
+          set -euo pipefail
+          version="v1.10.0"
+          checksum="92516d98c63d99b0994de5b61350c91f6915f9b76f139a59039fbcb225c2e987"
+          curl -fsSL -o /tmp/sqlcmd-linux-amd64.tar.bz2 "https://github.com/microsoft/go-sqlcmd/releases/download/${version}/sqlcmd-linux-amd64.tar.bz2"
+          echo "${checksum}  /tmp/sqlcmd-linux-amd64.tar.bz2" | sha256sum --check --strict
+          mkdir -p /tmp/go-sqlcmd
+          tar -xjf /tmp/sqlcmd-linux-amd64.tar.bz2 -C /tmp/go-sqlcmd sqlcmd
+          sudo install -m 0755 /tmp/go-sqlcmd/sqlcmd /usr/local/bin/sqlcmd
+          sqlcmd --version
 
       - name: Install local SQL engine via mssqlsuite (Windows only)
         if: matrix.os == 'windows-latest'
@@ -199,6 +217,35 @@ jobs:
 
           if ($IsLinux) {
             New-Item -ItemType Directory -Path /tmp/DbatoolsExport -Force | Out-Null
+          }
+
+      - name: Wait for the SQL Server containers (Linux only)
+        if: matrix.os == 'ubuntu-latest'
+        shell: pwsh
+        run: |
+          Import-Module ./artifacts/dbatools.library/dbatools.library.psd1 -Force
+          Import-Module ./dbatools/dbatools.psd1 -Force
+          $password = ConvertTo-SecureString "dbatools.IO" -AsPlainText -Force
+          $cred = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList "sqladmin", $password
+          foreach ($instance in "localhost", "localhost:14333", "localhost:14334") {
+            $ready = $false
+            foreach ($attempt in 1..36) {
+              try {
+                $server = Connect-DbaInstance -SqlInstance $instance -SqlCredential $cred -TrustServerCertificate -EnableException
+                # The mirroring test also needs the endpoints to be started
+                if (-not $server.Query("SELECT name FROM sys.database_mirroring_endpoints WHERE state <> 0")) {
+                  Write-Host "$instance is ready (version $($server.VersionString))"
+                  $ready = $true
+                  break
+                }
+              } catch {
+                Write-Host "Attempt $attempt of 36: $instance is not ready yet ($($PSItem.Exception.Message))"
+              }
+              Start-Sleep -Seconds 5
+            }
+            if (-not $ready) {
+              throw "$instance did not become ready in time"
+            }
           }
 
       - name: Verify SqlClient runtime asset selection
