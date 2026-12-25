@@ -231,7 +231,7 @@ jobs:
             $ready = $false
             foreach ($attempt in 1..36) {
               try {
-                $server = Connect-DbaInstance -SqlInstance $instance -SqlCredential $cred -TrustServerCertificate -EnableException
+                $server = Connect-DbaInstance -SqlInstance $instance -SqlCredential $cred -TrustServerCertificate
                 # The mirroring test also needs the endpoints to be started
                 if (-not $server.Query("SELECT name FROM sys.database_mirroring_endpoints WHERE state <> 0")) {
                   Write-Host "$instance is ready (version $($server.VersionString))"
