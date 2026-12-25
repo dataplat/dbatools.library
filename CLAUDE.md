@@ -121,14 +121,28 @@ The library targets **both** `net472` (Windows PowerShell 5.1) and `net8.0` (Pow
 - `net8.0` uses `Microsoft.PowerShell.SDK 7.4.x`
 - Some packages differ by framework (e.g., `System.Threading.Tasks.Dataflow` versions)
 
+## PowerShell Version Policy: LTS, With Breathing Room
+
+Follow PowerShell LTS releases and give users time to upgrade. Do not chase the newest version.
+
+- The core build targets `net8.0` with `Microsoft.PowerShell.SDK` 7.4.x, so it runs on PowerShell 7.4, 7.5 and 7.6 LTS. Never build for a non-LTS release.
+- This is a bridge. PowerShell 7.4, 7.5 and .NET 8 left support on November 10, 2026 and get no more security fixes. A later release will require PowerShell 7.6 LTS (`net10.0`, supported until November 14, 2028).
+- When that move happens is a maintainer decision, and it is announced first: dbatools accepts any newer library, so users on 7.4 and 7.5 get the new version with a routine update. Never do it as part of a dependency update.
+- Check the end-of-support dates at https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle before naming a baseline.
+- Keep `System.*` packages on an LTS .NET line (8.x or 10.x), not on 9.x or 11.x, unless a dependency forces it.
+- Before a release, import the package on 7.4.0, the newest 7.6 and Windows PowerShell 5.1.
+
 ## Dependency Version Constraints
 
 **Read before upgrading any package**: Several packages have hard version ceilings due to runtime compatibility issues.
 
 | Package | Ceiling | Why |
 |---------|---------|-----|
-| Microsoft.Data.SqlClient | 7.x | 7.0.1 is validated with the pinned SMO and DacFx packages; revalidate their loaders before upgrading |
-| Microsoft.PowerShell.SDK | 7.4.x | 7.5+ requires a net9.0 target change |
+| Microsoft.Data.SqlClient | 7.x | 7.0.5 is validated with the pinned SMO and DacFx packages; revalidate their loaders before upgrading |
+| Microsoft.SqlServer.SqlManagementObjects | 181.37.1 | 181.38.1 removes dependency discovery for SQL Server 2012 and earlier; dbatools supports SQL Server 2008 and newer |
+| System.Text.Json | 10.x | 10.0.16 is the security floor; 11.x is newer than the copy PowerShell 7.4 to 7.6 loads |
+| System.Security.Cryptography.Pkcs | 8.x | 8.0.2 is the security floor; stay on the line that matches net8.0 |
+| Microsoft.PowerShell.SDK | 7.4.x | See the version policy above; 7.6 LTS needs a net10.0 target and drops PowerShell 7.4 and 7.5 |
 | MSTest.* | 3.x | 4.x drops `Assert.ThrowsException<T>()` on net472 |
 | Microsoft.NET.Test.Sdk | 17.x | 18.x aligns with the MSTest 4.x ecosystem |
 
